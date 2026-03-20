@@ -1,0 +1,25 @@
+name: Daily Cat Webhook (5 pics)
+
+on:
+  schedule:
+    - cron: "0 15 * * *"  # KST 자정
+  workflow_dispatch:
+
+jobs:
+  send-cat:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Send 5 cats to webhook
+        run: |
+          DATA=$(curl -s "https://api.thecatapi.com/v1/images/search?limit=5")
+
+          EMBEDS=$(echo $DATA | jq -c '[.[] | {image: {url: .url}}]')
+
+          curl -X POST $WEBHOOK_URL \
+            -H "Content-Type: application/json" \
+            -d "{
+              \"content\": \"오늘의 고양이\",
+              \"embeds\": $EMBEDS
+            }"
+        env:
+          WEBHOOK_URL: ${{ secrets.WEBHOOK_URL }}
